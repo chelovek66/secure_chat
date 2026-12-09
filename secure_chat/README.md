@@ -5,7 +5,7 @@
 [![Bee2 Library](https://img.shields.io/badge/engine-Bee2_НИИ_ППМИ_БГУ-orange.svg)](https://github.com/agievich/bee2)
 [![GUI: PyQt5](https://img.shields.io/badge/GUI-PyQt5-green.svg)](https://www.riverbankcomputing.com/software/pyqt/)
 [![Backend: FastAPI](https://img.shields.io/badge/backend-FastAPI-teal.svg)](https://fastapi.tiangolo.com/)
-[![Tests: Pytest](https://img.shields.io/badge/tests-58%20passed-brightgreen.svg)](https://pytest.org/)
+[![Tests: Pytest](https://img.shields.io/badge/tests-124%20passed-brightgreen.svg)](https://pytest.org/)
 
 Программный комплекс **«Secure Chat»** — это готовое к промышленной эксплуатации (Production-Ready) клиент-серверное приложение для сквозного шифрованного обмена сообщениями (End-to-End Encryption, E2EE), спроектированное в строгом соответствии с государственными стандартами Республики Беларусь в области криптографической защиты информации.
 
