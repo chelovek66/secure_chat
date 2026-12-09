@@ -490,31 +490,32 @@ class Updater:
                 shutil.rmtree(self.backup_dir, ignore_errors=True)
             self.backup_dir.mkdir(parents=True, exist_ok=True)
 
-            # Создание резервной копии текущего приложения
-            def _safe_copy_file(src, dst):
-                try:
-                    shutil.copy2(src, dst)
-                except (PermissionError, OSError) as c_err:
-                    logger.debug(f"Пропущен занятый файл при копировании ({src}): {c_err}")
-
-            ignore_backup = shutil.ignore_patterns(
-                ".update_work*", ".git*", "__pycache__", "dist", "build",
-                ".hypothesis", ".pytest_cache", ".sastsca_cache", "release*",
-                "temp_*", ".venv", "venv"
-            )
-
+            # Создание резервной копии текущего приложения (исключая тяжелые артефакты сборки и кэши)
+            _skip_backup_dirs = {
+                "dist",
+                "build",
+                "release",
+                "release_2.2.0",
+                "bee2",
+                ".git",
+                "__pycache__",
+                ".pytest_cache",
+                ".hypothesis",
+                ".sastsca_cache",
+                ".vscode",
+                "venv",
+                ".venv",
+            }
             if self.app_dir.exists():
                 for item in self.app_dir.iterdir():
-                    if item.name.startswith((".update_work", ".git", "__pycache__")) or item.name in (
-                        "dist", "build", ".venv", "venv", ".hypothesis", ".pytest_cache", ".sastsca_cache"
-                    ):
+                    if item.name in _skip_backup_dirs or item.name.startswith(".update_work"):
                         continue
                     dst = self.backup_dir / item.name
                     try:
                         if item.is_dir():
-                            shutil.copytree(item, dst, dirs_exist_ok=True, ignore=ignore_backup, copy_function=_safe_copy_file)
+                            shutil.copytree(item, dst, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".update_work*", ".git*", "__pycache__"))
                         else:
-                            _safe_copy_file(item, dst)
+                            shutil.copy2(item, dst)
                     except (PermissionError, OSError) as b_err:
                         logger.debug(f"Пропущен заблокированный файл при создании бэкапа ({item.name}): {b_err}")
                 backup_created = True
@@ -551,6 +552,29 @@ class Updater:
                             shutil.copy2(item, dst.with_suffix(dst.suffix + ".new"))
                         except Exception:
                             pass
+
+            # Синхронизация файлов обновления в dist/SecureClient (для лаунчера Запуск_Клиента.exe)
+            dist_client = self.app_dir / "dist" / "SecureClient"
+            if dist_client.is_dir():
+                for copy_name in ["build_info.json", "software_manifest.json", "sbom.json"]:
+                    src_f = self.staging_dir / copy_name
+                    if src_f.is_file():
+                        try:
+                            shutil.copy2(src_f, dist_client / copy_name)
+                            int_f = dist_client / "_internal" / copy_name
+                            if int_f.parent.is_dir():
+                                shutil.copy2(src_f, int_f)
+                        except Exception as dist_err:
+                            logger.debug(f"Ошибка синхронизации dist/SecureClient ({copy_name}): {dist_err}")
+                st_src = self.staging_dir / "client" / "gui" / "styles.py"
+                if st_src.is_file():
+                    try:
+                        shutil.copy2(st_src, dist_client / "styles.py")
+                        int_st = dist_client / "_internal" / "styles.py"
+                        if int_st.parent.is_dir():
+                            shutil.copy2(st_src, int_st)
+                    except Exception:
+                        pass
 
             self._log("Шаг 8/8: Финализация и отправка отчета об успешной установке...")
             self.source.report_status(self.current_version, target_version, STATUS_INSTALLED, self.device_id)
@@ -680,18 +704,12 @@ class Updater:
             raise InstallationError("Каталог резервной копии backup/ отсутствует или пуст")
 
         if self.app_dir.exists():
-            def _safe_restore_copy(src, dst):
-                try:
-                    shutil.copy2(src, dst)
-                except (PermissionError, OSError) as r_err:
-                    logger.debug(f"Пропущен занятый файл при откате ({src}): {r_err}")
-
             for item in self.backup_dir.iterdir():
                 dst = self.app_dir / item.name
                 try:
                     if item.is_dir():
-                        shutil.copytree(item, dst, dirs_exist_ok=True, copy_function=_safe_restore_copy)
+                        shutil.copytree(item, dst, dirs_exist_ok=True)
                     else:
-                        _safe_restore_copy(item, dst)
+                        shutil.copy2(item, dst)
                 except Exception as exc:
                     logger.warning(f"Ошибка при восстановлении файла {dst.name}: {exc}")

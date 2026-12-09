@@ -261,10 +261,14 @@ def verify_sha256(source: Union[str, Path, bytes], expected_sha256: str) -> bool
     return actual.lower() == expected_sha256.strip().lower()
 
 
-def validate_cyclonedx_sbom(sbom_data: Union[Dict[str, Any], str, bytes]) -> Tuple[bool, str]:
+def validate_cyclonedx_sbom(
+    sbom_data: Union[Dict[str, Any], str, bytes],
+    required_components: Optional[list] = None,
+) -> Tuple[bool, str]:
     """
-    Проверяет структуру SBOM на соответствие спецификации CycloneDX 1.5.
-    Проверяет наличие полей bomFormat='CycloneDX', specVersion, components.
+    Проверяет структуру и состав SBOM на соответствие спецификации CycloneDX 1.5.
+    Проверяет наличие полей bomFormat='CycloneDX', specVersion, валидность списка components
+    и (при указании) присутствие обязательных ключевых зависимостей.
     """
     try:
         if isinstance(sbom_data, (str, bytes)):
@@ -287,6 +291,17 @@ def validate_cyclonedx_sbom(sbom_data: Union[Dict[str, Any], str, bytes]) -> Tup
         components = data.get("components")
         if not isinstance(components, list):
             return False, "Поле 'components' должно быть списком компонентов"
+
+        found_names = set()
+        for idx, comp in enumerate(components):
+            if not isinstance(comp, dict) or not comp.get("name"):
+                return False, f"Некорректная запись компонента SBOM с индексом {idx}"
+            found_names.add(str(comp["name"]).lower())
+
+        if required_components:
+            missing = [req for req in required_components if req.lower() not in found_names]
+            if missing:
+                return False, f"В SBOM отсутствуют ключевые зависимости: {', '.join(missing)}"
 
         return True, "CycloneDX SBOM валиден"
     except Exception as exc:

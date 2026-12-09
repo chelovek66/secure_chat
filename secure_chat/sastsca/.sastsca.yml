@@ -22,6 +22,11 @@ exclude_paths:
   - "*.db-shm"
   - "fuzz"
   - "tests"
+  - ".sastsca_cache"
+  - "sastsca_report.json"
+  - "sastsca_report.md"
+  - "release"
+  - "release_2.2.0"
 
 # Настройки SAST-правил
 sast:

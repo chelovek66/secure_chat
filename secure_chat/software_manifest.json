@@ -1,6 +1,6 @@
 {
   "format_version": "1.0",
-  "created_at": "2026-11-20T14:12:36.528684+00:00",
+  "created_at": "2026-12-09T11:42:20.198077+00:00",
   "developer_id": "Secure Chat Release Authority",
   "hash_algorithm": "Криптографическое хэширование",
   "files_count": 39,
@@ -42,8 +42,8 @@
       "bash256_hash": "6e2b3d94484a7d5a21844f1fde03f84909e900bb03d3ba13fcc38935d3a14e0b"
     },
     "client/gui/build_dialog.py": {
-      "size_bytes": 5717,
-      "bash256_hash": "b14fa682a4c15748992427ffa1e06ef9f82e809861f729eb576dbd0251c207c1"
+      "size_bytes": 6064,
+      "bash256_hash": "549fcec4b079b4ac11eb2d91bf16c20fbdf8828d296f998c922295f17572f12c"
     },
     "client/gui/chat_dialog.py": {
       "size_bytes": 14880,
@@ -70,24 +70,24 @@
       "bash256_hash": "29c40052ca3f9dfad49ed0ad612cdbdb087b8a44a99ecf36e882ad79e67c8ab1"
     },
     "client/gui/main_window.py": {
-      "size_bytes": 23539,
-      "bash256_hash": "6b4a51fec34a540ca26fa21c43bb18c37b97e06011625d91fcc348fe67b33342"
+      "size_bytes": 23805,
+      "bash256_hash": "44a1ff6b2910d30abeb1009bb33e275e9f5f768ab8357ae84abf1df7f13d4155"
     },
     "client/gui/styles.py": {
       "size_bytes": 6067,
-      "bash256_hash": "85118df8b8aa55cf993bfa2c9c267db5e74d24bbbeaa62dcfa9e48c2bb4302bd"
+      "bash256_hash": "80ee75275d95ba68af17d363aeb77acdb850d5848ad348d842b785b03647fcc3"
     },
     "client/gui/update_dialog.py": {
-      "size_bytes": 14190,
-      "bash256_hash": "26b61713afee3ef6bbecfa0411b23e413c066c93a743cd7691a461e2f260616c"
+      "size_bytes": 19111,
+      "bash256_hash": "657230f1d9075c86fc4d6dc7404a515c5232fbdeeb2cd93d9657e253e668e4c6"
     },
     "client/gui/users_dialog.py": {
       "size_bytes": 3764,
       "bash256_hash": "e4ad880b5d608162ff1a4478ac4a6b697d2541d149a0da130db3de6cce308927"
     },
     "client/main.py": {
-      "size_bytes": 4360,
-      "bash256_hash": "18c0e9f0afa5cbdaa5774960b94c4bd95fde9f2151f8d5c7b3bc83596adca2f0"
+      "size_bytes": 5904,
+      "bash256_hash": "ae8432509531c054eca829566303b155f183e8ff774aa4ff9e93ee3b5af68ef9"
     },
     "client/network/__init__.py": {
       "size_bytes": 267,
@@ -98,16 +98,16 @@
       "bash256_hash": "6f180b85fdbc13460c2b0ecfe059d072ae00f8f80d8add43556204d6ecec8c3a"
     },
     "client/updater.py": {
-      "size_bytes": 30584,
-      "bash256_hash": "cabcf19a359d21b3a80fd540b4eb66ea5ebb31bdd0a435aca6eb42e0b4f0d0b5"
+      "size_bytes": 34571,
+      "bash256_hash": "2b5865d3c2e3ae3357671f29c2f8d6ef82a931f6af41be05dc83a03e9954d1fa"
     },
     "common/__init__.py": {
       "size_bytes": 705,
       "bash256_hash": "7b6358c054b30fbe8d21334d3ec17dd791150cec6380a015943e122cc66addf9"
     },
     "common/build_info.py": {
-      "size_bytes": 9662,
-      "bash256_hash": "ceb4f1536ea446dd755ba39e34479ba6769e8d7bfab08b7b97ebcf12810ad5cf"
+      "size_bytes": 10178,
+      "bash256_hash": "d08bde7de471f2dfaad23a5736f793c87d380e89113e71f3a22b945b2395ded7"
     },
     "common/config_manager.py": {
       "size_bytes": 12604,
@@ -126,8 +126,8 @@
       "bash256_hash": "cf0c5a875e32665996651c03ffc2a88911723a483876759d975cc51223290a3e"
     },
     "common/update_crypto.py": {
-      "size_bytes": 12622,
-      "bash256_hash": "79068e145b2b990478bf0657241a2f706e24d33613c57bdb119dffdcccdc2cbe"
+      "size_bytes": 13463,
+      "bash256_hash": "c15c117d7f7bd06255365835cca7a7ac3272aab807c98fec5da8623be4e7646a"
     },
     "server/__init__.py": {
       "size_bytes": 55,
@@ -158,8 +158,8 @@
       "bash256_hash": "51ebc826836c326259497428c3e5165b3052c4a42fe3cdd922be4148e0907a72"
     },
     "server/update_router.py": {
-      "size_bytes": 18073,
-      "bash256_hash": "9afd9852151acdbeb28077a7cb166dc50a55b5c613b59d5f58207d5e4bf40564"
+      "size_bytes": 19799,
+      "bash256_hash": "0da5a35efaa45f63b6b2b96a702efac1165e36e81c73f5d1ba026a69fe46ef04"
     }
   }
 }

@@ -112,16 +112,57 @@ def create_download_token(user_id: str, device_id: str, version: str, ttl_sec: i
     return tok
 
 
-def verify_and_consume_download_token(token: str, version: str) -> bool:
-    """Проверяет и уничтожает одноразовый download_token."""
+def _resolve_release_file(raw_path: Optional[str]) -> Optional[Path]:
+    """Разрешает путь к файлу релиза (поддерживает абсолютные и переносимые относительные пути)."""
+    if not raw_path:
+        return None
+    p = Path(raw_path)
+    if p.is_file():
+        return p
+    import sys
+    roots = [
+        Path.cwd(),
+        Path(__file__).resolve().parent.parent,
+    ]
+    if getattr(sys, "frozen", False):
+        exe_dir = Path(sys.executable).resolve().parent
+        roots.extend([exe_dir, exe_dir.parent.parent])
+    rel_candidates = [p] if not p.is_absolute() else [Path(p.parent.name) / p.name]
+    for root in roots:
+        for rel in rel_candidates:
+            cand = root / rel
+            if cand.is_file():
+                return cand
+    return p
+
+
+def verify_and_consume_download_token(
+    token: str,
+    version: str,
+    user_id: Optional[str] = None,
+    device_id: Optional[str] = None,
+) -> bool:
+    """Проверяет привязку к JWT (user_id, device_id) и версии, затем уничтожает одноразовый download_token."""
     clean_expired_download_tokens()
-    entry = _active_download_tokens.pop(token, None)
+    entry = _active_download_tokens.get(token)
     if not entry:
         return False
     if entry["expires_at"] < time.time():
+        _active_download_tokens.pop(token, None)
         return False
     if entry["version"] != version:
         return False
+    if user_id is not None and entry.get("user_id") and entry["user_id"] != user_id:
+        return False
+    if (
+        device_id is not None
+        and device_id != "default_device"
+        and entry.get("device_id")
+        and entry["device_id"] != "default_device"
+        and entry["device_id"] != device_id
+    ):
+        return False
+    _active_download_tokens.pop(token, None)
     return True
 
 
@@ -240,8 +281,8 @@ async def get_manifest(
             detail=f"Релиз версии '{version}' не зарегистрирован на сервере",
         )
 
-    manifest_path = Path(release["manifest_path"])
-    if not manifest_path.is_file():
+    manifest_path = _resolve_release_file(release["manifest_path"])
+    if not manifest_path or not manifest_path.is_file():
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Файл манифеста для релиза {version} не найден на диске",
@@ -296,10 +337,15 @@ async def download_package(
             detail="Отсутствует одноразовый токен скачивания (download_token)",
         )
 
-    if not verify_and_consume_download_token(download_tok, version):
+    if not verify_and_consume_download_token(
+        download_tok,
+        version,
+        user_id=user_data.get("sub"),
+        device_id=user_data.get("device_id"),
+    ):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="download_token недействителен, просрочен или уже был использован",
+            detail="download_token недействителен, просрочен, принадлежит другому устройству или уже был использован",
         )
 
     release = db_manager.get_release(version)
@@ -309,8 +355,8 @@ async def download_package(
             detail=f"Релиз версии '{version}' не найден",
         )
 
-    pkg_path = Path(release["package_path"])
-    if not pkg_path.is_file():
+    pkg_path = _resolve_release_file(release["package_path"])
+    if not pkg_path or not pkg_path.is_file():
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Пакет обновления {pkg_path.name} не найден на сервере",
@@ -339,14 +385,14 @@ async def get_sbom(
             detail=f"Релиз версии '{version}' не найден",
         )
 
-    sbom_path = release.get("sbom_path")
-    if not sbom_path or not Path(sbom_path).is_file():
+    sbom_path = _resolve_release_file(release.get("sbom_path"))
+    if not sbom_path or not sbom_path.is_file():
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Файл SBOM для релиза {version} не найден",
         )
 
-    content = Path(sbom_path).read_text(encoding="utf-8")
+    content = sbom_path.read_text(encoding="utf-8")
     return json.loads(content)
 
 

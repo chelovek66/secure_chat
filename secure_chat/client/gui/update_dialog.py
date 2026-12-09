@@ -338,22 +338,37 @@ class UpdateDialog(QDialog):
             self.lbl_release_status.setText("✅ Обновление успешно установлено!")
             self.lbl_release_status.setStyleSheet("color: #16A34A; font-weight: bold;")
 
-            # Динамически перезагружаем стили и сведения о сборке
+            # Динамически перезагружаем стили и сведения о сборке (включая frozen .exe)
             try:
                 import importlib
-                import client.gui.styles as styles_mod
                 import common.build_info as build_mod
-                importlib.reload(styles_mod)
-                importlib.reload(build_mod)
-
-                app_inst = QApplication.instance()
-                if app_inst:
-                    app_inst.setStyleSheet(styles_mod.APP_STYLESHEET)
+                if not getattr(sys, "frozen", False):
+                    import client.gui.styles as styles_mod
+                    importlib.reload(styles_mod)
+                    importlib.reload(build_mod)
 
                 new_info = build_mod.get_build_info()
+                app_inst = QApplication.instance()
+                if app_inst:
+                    try:
+                        from client.main import get_active_stylesheet
+                        app_inst.setStyleSheet(get_active_stylesheet())
+                    except Exception:
+                        import client.gui.styles as styles_mod
+                        sheet = styles_mod.APP_STYLESHEET
+                        if "2.2" in str(new_info.version):
+                            sheet = (
+                                sheet.replace("#0F172A", "#2B2D30")
+                                .replace("#1E293B", "#3C3F41")
+                                .replace("#2563EB", "#5A606A")
+                                .replace("#1D4ED8", "#6B7280")
+                                .replace("#60A5FA", "#E2E8F0")
+                            )
+                        app_inst.setStyleSheet(sheet)
+
                 self.build_info = new_info
                 self.current_version = new_info.version.split("-")[0]
-                self.lbl_cur_ver.setText(f"<b>Установленная версия:</b> {new_info.version}")
+                self.lbl_cur_ver.setText(f"<b>Установленная версия:</b> <span style='color: #60A5FA; font-weight: bold;'>{new_info.version}</span>")
                 self.append_log(f"-> Интерфейс успешно переключен на версию {new_info.version}.")
             except Exception as reload_err:
                 self.append_log(f"Примечание: для полного вступления изменений перезапустите приложение ({reload_err})")

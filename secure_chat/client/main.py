@@ -36,6 +36,37 @@ logging.basicConfig(
 log_service.setup_logging(root_level="INFO", attach_root=True)
 
 
+def get_active_stylesheet() -> str:
+    """Определяет актуальный стиль: если установлена версия 2.2.0, то серый стиль, иначе темно-синий."""
+    try:
+        from common.build_info import get_build_info
+        info = get_build_info()
+        if "2.2" in str(info.version):
+            import re
+            for cand in [
+                Path(__file__).resolve().parent / "gui" / "styles.py",
+                Path(sys.executable).resolve().parent / "styles.py" if getattr(sys, "frozen", False) else None,
+                Path(sys.executable).resolve().parent / "_internal" / "styles.py" if getattr(sys, "frozen", False) else None,
+            ]:
+                if cand and cand.is_file():
+                    m = re.search(r'APP_STYLESHEET\s*=\s*"""(.*?)"""', cand.read_text(encoding="utf-8"), re.DOTALL)
+                    if m and "#2B2D30" in m.group(1):
+                        return m.group(1).strip()
+            # Дефолтный серый стиль для 2.2.0
+            from client.gui.styles import APP_STYLESHEET
+            return (
+                APP_STYLESHEET.replace("#0F172A", "#2B2D30")
+                .replace("#1E293B", "#3C3F41")
+                .replace("#2563EB", "#5A606A")
+                .replace("#1D4ED8", "#6B7280")
+                .replace("#60A5FA", "#E2E8F0")
+            )
+    except Exception:
+        pass
+    from client.gui.styles import APP_STYLESHEET
+    return APP_STYLESHEET
+
+
 def run_client():
     # Быстрый smoke-test для проверки собранного бинарного файла .exe
     if "--smoke-test" in sys.argv:
@@ -77,7 +108,7 @@ def run_client():
     app = QApplication(sys.argv)
     app.setApplicationName("SecureChat-Client")
     app.setApplicationDisplayName("Secure Chat")
-    app.setStyleSheet(APP_STYLESHEET)
+    app.setStyleSheet(get_active_stylesheet())
 
     # Аутентификация и регистрация пользователей при запуске (СТБ 34.101.47 bash256)
     from common.config_manager import ConfigManager

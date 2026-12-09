@@ -11,14 +11,13 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - HOST=0.0.0.0
-      - PORT=8000
+      - SECURE_CHAT_HOST=0.0.0.0
+      - SECURE_CHAT_PORT=8000
       - LOG_LEVEL=INFO
       - MESSAGE_TTL_SECONDS=86400
       - MAX_QUEUE_PER_USER=1000
-      - CORS_ORIGINS=*
     healthcheck:
-      test: ["CMD-SHELL", "python -c \"import urllib.request; exit(0 if urllib.request.urlopen('http://localhost:8000/api/health').getcode() == 200 else 1)\""]
+      test: ["CMD-SHELL", "python -c \"import urllib.request; exit(0 if urllib.request.urlopen('http://localhost:8000/health').getcode() == 200 else 1)\""]
       interval: 30s
       timeout: 5s
       retries: 3

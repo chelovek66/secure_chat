@@ -38,17 +38,23 @@ from client.updater import (
     SignatureVerificationError,
     Updater,
 )
+import server.update_router as update_router_mod
 from server.app import app
-from server.database import db_manager
+from server.database import DatabaseManager
 from server.update_router import create_update_jwt, publish_release
+
+db_manager = None
 
 
 @pytest.fixture(autouse=True)
-def clean_db():
-    """Очищает базу данных перед каждым тестом."""
-    db_manager.clear_all()
-    yield
-    db_manager.clear_all()
+def clean_db(tmp_path, monkeypatch):
+    """Изолирует каждый тест в отдельной временной БД SQLite (не затрагивает боевую server/secure_chat.db)."""
+    global db_manager
+    tmp_db = DatabaseManager(db_path=str(tmp_path / "test_updater.db"))
+    monkeypatch.setattr(update_router_mod, "db_manager", tmp_db)
+    db_manager = tmp_db
+    yield tmp_db
+    tmp_db.close()
 
 
 def _make_sample_sbom() -> dict:
@@ -436,6 +442,11 @@ def test_server_updates_endpoints(tmp_path):
     # Попытка без download_token -> 403
     resp_no_tok = client.get("/updates/download/2.5.0", headers=headers)
     assert resp_no_tok.status_code == 403
+
+    # Попытка использовать чужой JWT/device_id с этим download_token -> 403 (привязка к JWT и device_id)
+    other_jwt = create_update_jwt(user_id="attacker", device_id="other_dev")
+    resp_other = client.get(f"/updates/download/2.5.0?token={dl_tok}", headers={"Authorization": f"Bearer {other_jwt}"})
+    assert resp_other.status_code == 403
 
     # Скачивание с валидным download_token
     resp_dl = client.get(f"/updates/download/2.5.0?token={dl_tok}", headers=headers)

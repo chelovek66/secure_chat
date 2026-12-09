@@ -1,17 +1,17 @@
 {
   "version": "2.2.0",
   "min_supported": "1.0.0",
-  "release_date": "2026-11-21T06:46:32.476506+00:00",
+  "release_date": "2026-12-09T12:00:00+00:00",
   "os": "windows",
   "arch": "x64",
   "package_url": "SecureClient-2.2.0-win-x64.zip",
-  "package_size": 537544,
-  "package_sha256": "06cf78f55434f782685976b2c464e5916e1f2b90ce185c235259177c1e0c46e5",
-  "signature": "4esp2F6vboDfIWoB8x7Dopl5PlmFS5FUepRd0aB5A18qadf8G7Xwqa2CJVKZRl9d5B7UhUoWDft1/mG81sJzAA==",
+  "package_size": 568601,
+  "package_sha256": "ca30d148e5a8fd790ef1f117b787dc2486a0eb3cca82489121d98fef550fdb6c",
   "sbom": {
     "format": "CycloneDX-1.5",
     "url": "sbom.json",
-    "sha256": "ee809e7a7103ebb94eafe803977efe0b362a79dfcfbba74bd4d0d715cf45a096"
+    "sha256": "b5db7a778043e9a6557c0191630683950f94ba2fa0109854618d0bca9d4c1008"
   },
-  "critical": false
+  "critical": false,
+  "signature": "1b2/dPySi8ewoVEzanFlgiX6lx1QRUKWXjzBOEFg0EkiWIF9Tafz0vixY+98vayLKxmUUw4u/gu9zB6D7swBCA=="
 }

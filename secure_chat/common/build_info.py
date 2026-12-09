@@ -23,7 +23,7 @@ logger = logging.getLogger("secure_chat.build_info")
 APP_NAME = "Secure Chat"
 VERSION = "2.1.0"
 BUILD_NUMBER = 105
-OFFICIAL_RELEASE_DATE = "21.11.2026 09:00:00"
+OFFICIAL_RELEASE_DATE = "24.10.2026 09:55:00"
 
 DEFAULT_STB_STANDARDS: List[str] = [
     "Модуль асимметричной криптографии",
@@ -154,16 +154,30 @@ def get_build_info() -> BuildInfo:
     """
     build_num = BUILD_NUMBER
     build_date = OFFICIAL_RELEASE_DATE
+    version = VERSION
 
     # Проверяем наличие файла фиксированных метаданных сборки build_info.json
-    build_file = Path(__file__).resolve().parent.parent / "build_info.json"
-    if build_file.is_file():
-        try:
-            data = json.loads(build_file.read_text(encoding="utf-8"))
-            build_date = data.get("build_date", build_date)
-            build_num = int(data.get("build_number", build_num))
-        except Exception:
-            pass
+    import sys
+    candidates = []
+    if getattr(sys, "frozen", False):
+        exe_dir = Path(sys.executable).resolve().parent
+        candidates.extend([
+            exe_dir / "build_info.json",
+            exe_dir / "_internal" / "build_info.json",
+            exe_dir.parent.parent / "build_info.json",
+        ])
+    candidates.append(Path(__file__).resolve().parent.parent / "build_info.json")
+
+    for build_file in candidates:
+        if build_file and build_file.is_file():
+            try:
+                data = json.loads(build_file.read_text(encoding="utf-8"))
+                version = data.get("version", version)
+                build_date = data.get("build_date", build_date)
+                build_num = int(data.get("build_number", build_num))
+                break
+            except Exception:
+                pass
 
     env_build_num = os.getenv("BUILD_NUMBER")
     if env_build_num:
@@ -178,7 +192,7 @@ def get_build_info() -> BuildInfo:
 
     return BuildInfo(
         app_name=APP_NAME,
-        version=VERSION,
+        version=version,
         build_number=build_num,
         build_date=build_date,
         git_commit=_detect_git_commit(),
