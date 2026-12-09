@@ -32,6 +32,7 @@ ENV/
 .hypothesis/
 .coverage
 htmlcov/
+.sastsca_cache/
 fuzz/crashes/
 fuzz/*.log
 
@@ -56,6 +57,7 @@ lr1.py
 serverlr1.py
 *2.py
 *.docx
+!secure_chat/docs/*.docx
 
 # Runtime generated cryptographic keys
 secure_chat/keys/*.bkey
