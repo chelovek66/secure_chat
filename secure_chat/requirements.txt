@@ -1,5 +1,5 @@
 # Production & Development Dependencies for Secure Chat
-# Cryptographic Base: Belarusian Standards (СТБ 34.101.31 / СТБ 34.101.45 / СТБ 34.101.47 / СТБ 34.101.78)
+# Cryptographic Base: Bee2 (BSU) & 256-bit E2EE Crypto Engine
 
 # Server framework & runtime
 fastapi>=0.110.0

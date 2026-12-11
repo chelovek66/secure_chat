@@ -8,7 +8,7 @@ on:
 
 jobs:
   test:
-    name: Run Pytest Suite & STB Cryptographic Checks
+    name: Run Pytest Suite & Cryptographic Checks
     runs-on: windows-latest
 
     steps:
