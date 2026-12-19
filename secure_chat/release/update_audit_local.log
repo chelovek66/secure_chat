@@ -1,0 +1,4 @@
+[Bellator] device=bb1adfbb954251f5 from=2.2.0 to=2.1.0 status=downloaded
+[Bellator] device=bb1adfbb954251f5 from=2.2.0 to=2.1.0 status=verified
+[Bellator] device=bb1adfbb954251f5 from=2.2.0 to=2.1.0 status=sbom_mismatch
+[Bellator] device=bb1adfbb954251f5 from=2.2.0 to=1 status=failed

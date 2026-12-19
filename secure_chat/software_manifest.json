@@ -1,6 +1,6 @@
 {
   "format_version": "1.0",
-  "created_at": "2026-12-09T11:42:20.198077+00:00",
+  "created_at": "2026-12-18T14:59:30.341827+00:00",
   "developer_id": "Secure Chat Release Authority",
   "hash_algorithm": "Криптографическое хэширование",
   "files_count": 39,
@@ -38,8 +38,8 @@
       "bash256_hash": "4aceda599aa6335ea5c7de52b00cd3b72f816c988bebd17bd795796961d19049"
     },
     "client/gui/auth_dialog.py": {
-      "size_bytes": 23663,
-      "bash256_hash": "6e2b3d94484a7d5a21844f1fde03f84909e900bb03d3ba13fcc38935d3a14e0b"
+      "size_bytes": 29896,
+      "bash256_hash": "111e0fdda2524be5f569ce6849567a0a3e17d44afd3da0257a80ff3d04659399"
     },
     "client/gui/build_dialog.py": {
       "size_bytes": 6064,
@@ -70,12 +70,12 @@
       "bash256_hash": "29c40052ca3f9dfad49ed0ad612cdbdb087b8a44a99ecf36e882ad79e67c8ab1"
     },
     "client/gui/main_window.py": {
-      "size_bytes": 23805,
-      "bash256_hash": "44a1ff6b2910d30abeb1009bb33e275e9f5f768ab8357ae84abf1df7f13d4155"
+      "size_bytes": 25019,
+      "bash256_hash": "0fe916e422bcfbefc6cc44480b6cb3b025352fb09a34de791b55f3d0e65d947e"
     },
     "client/gui/styles.py": {
-      "size_bytes": 6067,
-      "bash256_hash": "80ee75275d95ba68af17d363aeb77acdb850d5848ad348d842b785b03647fcc3"
+      "size_bytes": 6392,
+      "bash256_hash": "d8d1bb08dd2f73d1df8e4cc294eb6898275ce9bae8955ed676fd2e1d4e242dad"
     },
     "client/gui/update_dialog.py": {
       "size_bytes": 19111,
@@ -86,8 +86,8 @@
       "bash256_hash": "e4ad880b5d608162ff1a4478ac4a6b697d2541d149a0da130db3de6cce308927"
     },
     "client/main.py": {
-      "size_bytes": 5904,
-      "bash256_hash": "ae8432509531c054eca829566303b155f183e8ff774aa4ff9e93ee3b5af68ef9"
+      "size_bytes": 6164,
+      "bash256_hash": "1eb65a6ecd6852447de13cff32ce52dfceed829e50f9838d16de0ae073badebc"
     },
     "client/network/__init__.py": {
       "size_bytes": 267,
@@ -107,7 +107,7 @@
     },
     "common/build_info.py": {
       "size_bytes": 10178,
-      "bash256_hash": "d08bde7de471f2dfaad23a5736f793c87d380e89113e71f3a22b945b2395ded7"
+      "bash256_hash": "15f7c2e0c1827e212f25599adbc635d3a1766421327b83ae7dd8001ab45e4d6a"
     },
     "common/config_manager.py": {
       "size_bytes": 12604,

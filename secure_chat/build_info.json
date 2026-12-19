@@ -1,8 +1,8 @@
 {
     "app_name": "Secure Chat",
-    "version": "2.1.0",
-    "build_number": 105,
-    "build_date": "24.10.2026 09:55:00",
+    "version": "2.2.0",
+    "build_number": 106,
+    "build_date": "09.12.2026 12:00:00",
     "git_commit": "main-release",
     "git_branch": "main",
     "python_version": "3.12.0",

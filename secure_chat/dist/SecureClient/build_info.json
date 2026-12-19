@@ -1,0 +1,17 @@
+{
+    "app_name": "Secure Chat",
+    "version": "2.2.0",
+    "build_number": 106,
+    "build_date": "09.12.2026 12:00:00",
+    "git_commit": "main-release",
+    "git_branch": "main",
+    "python_version": "3.12.0",
+    "platform": "Windows",
+    "crypto_engine": "Основной криптографический модуль",
+    "stb_standards": [
+        "Модуль асимметричной криптографии",
+        "Модуль симметричного шифрования",
+        "Модуль вычисления контрольных сумм",
+        "Модуль контейнеров защищенного хранения"
+    ]
+}

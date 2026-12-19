@@ -50,6 +50,7 @@ class MainWindow(QMainWindow):
         self,
         authenticated_user: Optional[str] = None,
         authenticated_keypair: Optional[BignKeyPair] = None,
+        authenticated_token: Optional[str] = None,
     ):
         super().__init__()
         self.setWindowTitle("Secure Chat — Сквозное шифрование")
@@ -59,6 +60,8 @@ class MainWindow(QMainWindow):
         self.config_manager = ConfigManager()
         self.config = self.config_manager.config
         self.api = ApiClient(base_url=self.config.server_url)
+        if authenticated_token:
+            self.api.token = authenticated_token
         self.keypair: Optional[BignKeyPair] = authenticated_keypair
         self.active_chat_dialog: Optional[ChatDialog] = None
         self.logs_dialog: Optional[LogsDialog] = None
@@ -284,22 +287,41 @@ class MainWindow(QMainWindow):
 
     def start_local_server(self):
         """Запускает локальный веб-сервер FastAPI в фоновом процессе."""
-        if self.api.check_health(timeout=0.4):
+        if self.api.check_health(timeout=0.6):
             self.update_server_status_indicator()
             QMessageBox.information(self, "Сервер", "Сервер уже запущен и готов к работе!")
             return
 
         import subprocess
-        server_script = Path(__file__).resolve().parent.parent.parent / "server" / "app.py"
         try:
-            self._server_proc = subprocess.Popen(
-                [sys.executable, str(server_script)],
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
+            if getattr(sys, "frozen", False):
+                exe_dir = Path(sys.executable).resolve().parent
+                candidates = [
+                    exe_dir / "SecureServer.exe",
+                    exe_dir.parent / "SecureServer" / "SecureServer.exe",
+                ]
+                srv_exe = next((c for c in candidates if c.is_file()), None)
+                if srv_exe:
+                    self._server_proc = subprocess.Popen([str(srv_exe)], cwd=str(srv_exe.parent))
+                else:
+                    QMessageBox.information(
+                        self,
+                        "Запуск сервера",
+                        "На этом компьютере файл SecureServer.exe не найден.\n\n"
+                        "Запустите SecureServer.exe на компьютере-сервере и укажите его IP-адрес "
+                        "(например, http://192.168.x.x:8000) в настройках.",
+                    )
+                    return
+            else:
+                server_script = Path(__file__).resolve().parent.parent.parent / "server" / "app.py"
+                self._server_proc = subprocess.Popen(
+                    [sys.executable, str(server_script)],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
             logger.info("Запущен локальный сервер FastAPI в фоновом процессе.")
             self.status_bar.showMessage("Сервер запускается, ожидание ответа...")
-            QTimer.singleShot(1200, self._check_server_after_launch)
+            QTimer.singleShot(1500, self._check_server_after_launch)
         except Exception as exc:
             QMessageBox.critical(self, "Ошибка запуска", f"Не удалось запустить сервер: {exc}")
 

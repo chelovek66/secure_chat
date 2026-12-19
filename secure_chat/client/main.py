@@ -8,8 +8,13 @@ import sys
 import logging
 from pathlib import Path
 
-# Гарантируем, что корневая директория проекта находится в sys.path
-root_dir = str(Path(__file__).resolve().parent.parent)
+# Гарантируем, что рабочий каталог и sys.path корректны как в .exe, так и в Python
+if getattr(sys, "frozen", False):
+    exe_dir = Path(sys.executable).resolve().parent
+    os.chdir(exe_dir)
+    root_dir = str(exe_dir)
+else:
+    root_dir = str(Path(__file__).resolve().parent.parent)
 if root_dir not in sys.path:
     sys.path.insert(0, root_dir)
 
@@ -119,16 +124,18 @@ def run_client():
         from client.network.api_client import ApiClient
         from client.gui.auth_dialog import AuthDialog
 
-    cfg = ConfigManager().config
+    cfg_mgr = ConfigManager()
+    cfg = cfg_mgr.config
     api = ApiClient(base_url=cfg.server_url)
 
-    auth_dlg = AuthDialog(api_client=api, keys_dir=cfg.keys_dir)
+    auth_dlg = AuthDialog(api_client=api, keys_dir=cfg.keys_dir, config_manager=cfg_mgr)
     if auth_dlg.exec_() != AuthDialog.Accepted or not auth_dlg.authenticated_user_id:
         sys.exit(0)
 
     window = MainWindow(
         authenticated_user=auth_dlg.authenticated_user_id,
         authenticated_keypair=auth_dlg.authenticated_keypair,
+        authenticated_token=auth_dlg.api.token,
     )
     window.show()
 

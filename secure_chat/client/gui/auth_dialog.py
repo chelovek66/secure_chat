@@ -4,6 +4,7 @@
 (СТБ 34.101.47-2017 bash256) и персональной привязкой ключевых пар bign.
 """
 
+import threading
 from pathlib import Path
 from typing import Optional
 from PyQt5.QtWidgets import (
@@ -18,13 +19,26 @@ from PyQt5.QtWidgets import (
     QMessageBox,
     QFrame,
 )
-from PyQt5.QtCore import Qt, QTimer
+from PyQt5.QtCore import Qt, QTimer, pyqtSignal
 from PyQt5.QtWidgets import QProgressBar
 
 from ..network.api_client import ApiClient, ApiClientError, ApiConnectionError
 from ..crypto.bign import BignCrypto, BignKeyPair
 from ..crypto.keystore import KeyStore, KeyStoreError
+from common.config_manager import ConfigManager
 from common.fingerprint import get_device_fingerprint, get_device_details
+
+
+def normalize_server_url(raw_url: str, default_port: int = 8000) -> str:
+    """Нормализует ввод адреса сервера (поддерживает IP, IP:порт и полный URL)."""
+    clean = raw_url.strip().rstrip("/")
+    if not clean:
+        return f"http://127.0.0.1:{default_port}"
+    if not (clean.startswith("http://") or clean.startswith("https://")):
+        if ":" not in clean:
+            clean = f"{clean}:{default_port}"
+        clean = f"http://{clean}"
+    return clean.rstrip("/")
 
 
 class AuthDialog(QDialog):
@@ -32,11 +46,21 @@ class AuthDialog(QDialog):
     Диалоговое окно первичной аутентификации и регистрации абонента.
     """
 
-    def __init__(self, api_client: ApiClient, keys_dir: str = "keys", parent=None):
+    _health_checked = pyqtSignal(bool, str)
+
+    def __init__(
+        self,
+        api_client: ApiClient,
+        keys_dir: str = "keys",
+        parent=None,
+        config_manager: Optional[ConfigManager] = None,
+    ):
         super().__init__(parent)
         self.api = api_client
+        self.config_manager = config_manager or ConfigManager()
         self.keys_dir = Path(keys_dir).resolve()
         self.keys_dir.mkdir(parents=True, exist_ok=True)
+        self._health_in_flight = False
 
         self.authenticated_user_id: Optional[str] = None
         self.authenticated_keypair: Optional[BignKeyPair] = None
@@ -51,17 +75,23 @@ class AuthDialog(QDialog):
             self.device_details = {}
 
         self.setWindowTitle("Аутентификация — Secure Chat")
-        self.resize(620, 640)
-        self.setMinimumSize(560, 600)
+        self.resize(640, 700)
+        self.setMinimumSize(580, 640)
 
+        self._health_checked.connect(self._on_health_result)
         self.init_ui()
 
         # Таймер проверки сервера
         self.health_timer = QTimer(self)
-        self.health_timer.setInterval(2500)
+        self.health_timer.setInterval(3000)
         self.health_timer.timeout.connect(self.check_server_status)
         self.health_timer.start()
         self.check_server_status()
+
+    def done(self, result: int):
+        if hasattr(self, "health_timer") and self.health_timer.isActive():
+            self.health_timer.stop()
+        super().done(result)
 
     def init_ui(self):
         layout = QVBoxLayout(self)
@@ -76,6 +106,31 @@ class AuthDialog(QDialog):
         subtitle = QLabel("Защищенная аутентификация пользователей")
         subtitle.setObjectName("subtitleLabel")
         layout.addWidget(subtitle)
+
+        # Блок настройки адреса сервера (подключение по локальной сети)
+        srv_addr_frame = QFrame(self)
+        srv_addr_frame.setStyleSheet("background-color: #1E293B; border-radius: 6px; padding: 6px 10px; margin: 2px 0;")
+        srv_addr_layout = QHBoxLayout(srv_addr_frame)
+        srv_addr_layout.setContentsMargins(8, 4, 8, 4)
+        srv_addr_layout.setSpacing(8)
+
+        srv_lbl = QLabel("🌐 Сервер:")
+        srv_lbl.setStyleSheet("font-size: 11px; color: #94A3B8; font-weight: bold;")
+        srv_addr_layout.addWidget(srv_lbl)
+
+        self.server_url_input = QLineEdit(self)
+        self.server_url_input.setText(self.api.base_url)
+        self.server_url_input.setMinimumHeight(30)
+        self.server_url_input.setPlaceholderText("Например: 192.168.1.10:8000 или http://192.168.1.10:8000")
+        self.server_url_input.returnPressed.connect(self.apply_server_url)
+        srv_addr_layout.addWidget(self.server_url_input, 1)
+
+        self.apply_srv_btn = QPushButton("Подключиться", self)
+        self.apply_srv_btn.setObjectName("secondaryButton")
+        self.apply_srv_btn.setStyleSheet("font-size: 11px; padding: 4px 12px;")
+        self.apply_srv_btn.clicked.connect(self.apply_server_url)
+        srv_addr_layout.addWidget(self.apply_srv_btn)
+        layout.addWidget(srv_addr_frame)
 
         # Индикатор сервера
         server_box = QHBoxLayout()
@@ -220,21 +275,88 @@ class AuthDialog(QDialog):
         btn_box.addWidget(self.exit_btn)
         layout.addLayout(btn_box)
 
+    def apply_server_url(self, silent: bool = False) -> str:
+        """Применяет и сохраняет введенный пользователем адрес сервера (IP/URL)."""
+        normalized = normalize_server_url(self.server_url_input.text())
+        self.server_url_input.setText(normalized)
+        self.api.set_base_url(normalized)
+
+        try:
+            cfg = self.config_manager.get_config()
+            if cfg.server_url != normalized:
+                cfg.server_url = normalized
+                self.config_manager.save_config(cfg)
+        except Exception:
+            pass
+
+        if not silent:
+            self.server_status_lbl.setText(f"⚪ Подключение к {normalized}...")
+            self.server_status_lbl.setStyleSheet("font-size: 11px; font-weight: bold; color: #94A3B8;")
+            self._health_in_flight = False
+            self.check_server_status()
+        return normalized
+
     def check_server_status(self):
-        is_online = self.api.check_health(timeout=0.6)
+        if self._health_in_flight:
+            return
+        self._health_in_flight = True
+        target_url = self.api.base_url
+
+        def _worker():
+            try:
+                is_online = self.api.check_health(timeout=1.2)
+            except Exception:
+                is_online = False
+            try:
+                self._health_checked.emit(is_online, target_url)
+            except RuntimeError:
+                pass
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _on_health_result(self, is_online: bool, checked_url: str):
+        self._health_in_flight = False
+        if checked_url != self.api.base_url:
+            return
         if is_online:
-            self.server_status_lbl.setText("🟢 Сервер REST API доступен (онлайн)")
+            self.server_status_lbl.setText(f"🟢 Сервер REST API доступен ({checked_url})")
             self.server_status_lbl.setStyleSheet("font-size: 11px; font-weight: bold; color: #34D399;")
             self.start_srv_btn.setVisible(False)
         else:
-            self.server_status_lbl.setText("🔴 Сервер оффлайн — запустите сервер для входа")
+            self.server_status_lbl.setText(f"🔴 Сервер недоступен ({checked_url})")
             self.server_status_lbl.setStyleSheet("font-size: 11px; font-weight: bold; color: #F87171;")
-            self.start_srv_btn.setVisible(True)
+            is_local = any(h in checked_url for h in ("127.0.0.1", "localhost"))
+            self.start_srv_btn.setVisible(is_local)
 
     def start_local_server(self):
         import subprocess, sys
-        srv_script = Path(__file__).resolve().parent.parent.parent / "server" / "app.py"
         try:
+            if getattr(sys, "frozen", False):
+                exe_dir = Path(sys.executable).resolve().parent
+                candidates = [
+                    exe_dir / "SecureServer.exe",
+                    exe_dir.parent / "SecureServer" / "SecureServer.exe",
+                ]
+                srv_exe = next((c for c in candidates if c.is_file()), None)
+                if srv_exe:
+                    subprocess.Popen([str(srv_exe)], cwd=str(srv_exe.parent))
+                    QMessageBox.information(
+                        self,
+                        "Запуск сервера",
+                        "Локальный сервер SecureServer.exe запускается. Подождите 2-3 секунды.",
+                    )
+                    QTimer.singleShot(2500, self.check_server_status)
+                else:
+                    QMessageBox.information(
+                        self,
+                        "Подключение к серверу",
+                        "Файл SecureServer.exe не найден на этом компьютере.\n\n"
+                        "Запустите SecureServer.exe на компьютере-сервере в вашей сети "
+                        "и введите его IP-адрес в поле «🌐 Сервер» выше (например: 192.168.1.10:8000).",
+                    )
+                return
+
+            srv_script = Path(__file__).resolve().parent.parent.parent / "server" / "app.py"
             subprocess.Popen([sys.executable, str(srv_script)], cwd=str(srv_script.parent.parent))
             QMessageBox.information(self, "Запуск сервера", "Сервер запускается в фоновом режиме. Пожалуйста, подождите 2-3 секунды.")
             QTimer.singleShot(2500, self.check_server_status)
@@ -305,8 +427,15 @@ class AuthDialog(QDialog):
             self.login_pass_input.setFocus()
             return
 
-        if not self.api.check_health(timeout=0.8):
-            QMessageBox.critical(self, "Сбой связи", "Сервер недоступен! Нажмите кнопку «🚀 Запустить сервер».")
+        self.apply_server_url(silent=True)
+        if not self.api.check_health(timeout=1.5):
+            QMessageBox.critical(
+                self,
+                "Сбой связи",
+                f"Сервер {self.api.base_url} недоступен!\n\n"
+                f"Проверьте, что SecureServer.exe запущен, введен правильный IP-адрес сервера "
+                f"и порт 8000 открыт в брандмауэре Windows.",
+            )
             return
 
         try:
@@ -393,8 +522,15 @@ class AuthDialog(QDialog):
             self.reg_pass2_input.setFocus()
             return
 
-        if not self.api.check_health(timeout=0.8):
-            QMessageBox.critical(self, "Сбой связи", "Сервер недоступен! Нажмите кнопку «🚀 Запустить сервер».")
+        self.apply_server_url(silent=True)
+        if not self.api.check_health(timeout=1.5):
+            QMessageBox.critical(
+                self,
+                "Сбой связи",
+                f"Сервер {self.api.base_url} недоступен!\n\n"
+                f"Проверьте, что SecureServer.exe запущен, введен правильный IP-адрес сервера "
+                f"и порт 8000 открыт в брандмауэре Windows.",
+            )
             return
 
         try:

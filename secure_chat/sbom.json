@@ -1,11 +1,18 @@
 {
-  "": "http://cyclonedx.org/schema/bom-1.5.json",
+  "$schema": "http://cyclonedx.org/schema/bom-1.5.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "serialNumber": "urn:uuid:09788ed4-577d-4939-9aaa-9f464cf4b189",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-21T06:46:32.359620+00:00",
+    "timestamp": "2026-12-09T11:42:20.363656+00:00",
+    "tools": [
+      {
+        "vendor": "Secure Chat Release Authority",
+        "name": "build_release.py",
+        "version": "2.2.0"
+      }
+    ],
     "component": {
       "type": "application",
       "name": "SecureClient",
@@ -17,17 +24,105 @@
     {
       "type": "library",
       "name": "cryptography",
-      "version": "50.0.1"
+      "version": "50.0.1",
+      "purl": "pkg:pypi/cryptography@50.0.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
     },
     {
       "type": "library",
       "name": "PyQt5",
-      "version": "5.15.11"
+      "version": "5.15.11",
+      "purl": "pkg:pypi/pyqt5@5.15.11",
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-3.0"
+          }
+        }
+      ]
     },
     {
       "type": "library",
       "name": "requests",
-      "version": "2.34.2"
+      "version": "2.34.2",
+      "purl": "pkg:pypi/requests@2.34.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "fastapi",
+      "version": "0.141.1",
+      "purl": "pkg:pypi/fastapi@0.141.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "uvicorn",
+      "version": "0.53.0",
+      "purl": "pkg:pypi/uvicorn@0.53.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "pydantic",
+      "version": "2.13.5",
+      "purl": "pkg:pypi/pydantic@2.13.5",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "PyJWT",
+      "version": "2.15.1",
+      "purl": "pkg:pypi/pyjwt@2.15.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "bee2.dll",
+      "version": "2.2.0",
+      "description": "Национальная криптографическая библиотека Республики Беларусь",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "662369639ebeae3111179a2aad0f46e9718e823c05b42a3250e79bdd1ef959f8"
+        }
+      ]
     }
   ]
 }

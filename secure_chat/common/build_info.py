@@ -21,8 +21,8 @@ from pydantic import BaseModel, Field
 logger = logging.getLogger("secure_chat.build_info")
 
 APP_NAME = "Secure Chat"
-VERSION = "2.1.0"
-BUILD_NUMBER = 105
+VERSION = "2.2.0"
+BUILD_NUMBER = 106
 OFFICIAL_RELEASE_DATE = "24.10.2026 09:55:00"
 
 DEFAULT_STB_STANDARDS: List[str] = [

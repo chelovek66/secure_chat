@@ -1,0 +1,17 @@
+{
+  "version": "2.1.0",
+  "min_supported": "1.0.0",
+  "release_date": "2026-10-24T06:55:00+00:00",
+  "os": "windows",
+  "arch": "x64",
+  "package_url": "/updates/download/2.1.0",
+  "package_size": 89270697,
+  "package_sha256": "671908451d2cd57af5d58e0ccd89c22668d0e06dca673e1d34af697f7ea1d00f",
+  "sbom": {
+    "format": "CycloneDX-1.5",
+    "url": "/updates/sbom/2.1.0.json",
+    "sha256": "583ffc97ffdab18772bb4458f8df94d1b96d762b4f72c4168d9703c92e2078e2"
+  },
+  "critical": false,
+  "signature": "mp4c8JqzZj0MmkuVWaPiN5KRl2P6NxSuZjyYzwI00HRhHTE/uylSmt5T7nOcD5LAN5lvTClbOMovCU5GJ/APAA=="
+}
